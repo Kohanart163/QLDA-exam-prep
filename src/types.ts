@@ -171,6 +171,10 @@ export interface PastExamSubQuestion {
   points?: number;
   prompt: string;
   answer: string;
+  options?: string[];
+  correctIndex?: number;
+  tip?: string;
+  questionId?: string;
 }
 
 export type PastExamChapterTag = ChapterId | 'L.O.1 Tổng hợp';
@@ -224,6 +228,7 @@ export interface FrequencyStatItem {
 export interface PastExamProgress {
   checkedSubKeys: string[];
   selfScores: Record<string, number>;
+  mcqAnswers?: Record<string, number>;
   completed: boolean;
   lastVisitedAt: string;
 }

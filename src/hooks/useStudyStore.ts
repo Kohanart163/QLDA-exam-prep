@@ -27,6 +27,9 @@ export interface StudyContextValue extends StudyState {
   toggleMasteredFlashcard: (cardId: string) => void;
   togglePastExamSubCheck: (examId: string, subKey: string) => void;
   setPastExamSelfScore: (examId: string, questionId: string, score: number) => void;
+  setPastExamMcqAnswer: (examId: string, subKey: string, optionIndex: number) => void;
+  clearPastExamMcqAnswer: (examId: string, subKey: string) => void;
+  resetPastExamMcqAnswers: (examId: string, linkedQuestionIds: string[]) => void;
   togglePastExamCompleted: (examId: string) => void;
   resetAllProgress: () => void;
 }
@@ -45,6 +48,7 @@ const DEFAULT_STATE: StudyState = {
 const EMPTY_PAST_EXAM_PROGRESS: PastExamProgress = {
   checkedSubKeys: [],
   selfScores: {},
+  mcqAnswers: {},
   completed: false,
   lastVisitedAt: '',
 };
@@ -82,6 +86,7 @@ function sanitizePastExamProgress(val: unknown): Record<string, PastExamProgress
     result[examId] = {
       checkedSubKeys: sanitizeStringArray(item.checkedSubKeys),
       selfScores,
+      mcqAnswers: sanitizeDirectAnswers(item.mcqAnswers),
       completed: Boolean(item.completed),
       lastVisitedAt: typeof item.lastVisitedAt === 'string' ? item.lastVisitedAt : '',
     };
@@ -264,6 +269,71 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
   }, []);
 
+  const setPastExamMcqAnswer = useCallback(
+    (examId: string, subKey: string, optionIndex: number) => {
+      setState((prev) => {
+        const current = prev.pastExamProgress[examId] ?? EMPTY_PAST_EXAM_PROGRESS;
+        return {
+          ...prev,
+          pastExamProgress: {
+            ...prev.pastExamProgress,
+            [examId]: {
+              ...current,
+              mcqAnswers: {
+                ...(current.mcqAnswers ?? {}),
+                [subKey]: optionIndex,
+              },
+              lastVisitedAt: new Date().toISOString(),
+            },
+          },
+        };
+      });
+    },
+    []
+  );
+
+  const clearPastExamMcqAnswer = useCallback((examId: string, subKey: string) => {
+    setState((prev) => {
+      const current = prev.pastExamProgress[examId];
+      if (!current?.mcqAnswers || !(subKey in current.mcqAnswers)) return prev;
+      const nextMcqAnswers = { ...current.mcqAnswers };
+      delete nextMcqAnswers[subKey];
+      return {
+        ...prev,
+        pastExamProgress: {
+          ...prev.pastExamProgress,
+          [examId]: {
+            ...current,
+            mcqAnswers: nextMcqAnswers,
+            lastVisitedAt: new Date().toISOString(),
+          },
+        },
+      };
+    });
+  }, []);
+
+  const resetPastExamMcqAnswers = useCallback((examId: string, linkedQuestionIds: string[]) => {
+    setState((prev) => {
+      const current = prev.pastExamProgress[examId] ?? EMPTY_PAST_EXAM_PROGRESS;
+      const nextDirectAnswers = { ...prev.directAnswers };
+      for (const qId of linkedQuestionIds) {
+        delete nextDirectAnswers[qId];
+      }
+      return {
+        ...prev,
+        directAnswers: nextDirectAnswers,
+        pastExamProgress: {
+          ...prev.pastExamProgress,
+          [examId]: {
+            ...current,
+            mcqAnswers: {},
+            lastVisitedAt: new Date().toISOString(),
+          },
+        },
+      };
+    });
+  }, []);
+
   const togglePastExamCompleted = useCallback((examId: string) => {
     setState((prev) => {
       const current = prev.pastExamProgress[examId] ?? EMPTY_PAST_EXAM_PROGRESS;
@@ -300,6 +370,9 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       toggleMasteredFlashcard,
       togglePastExamSubCheck,
       setPastExamSelfScore,
+      setPastExamMcqAnswer,
+      clearPastExamMcqAnswer,
+      resetPastExamMcqAnswers,
       togglePastExamCompleted,
       resetAllProgress,
     }),
@@ -314,6 +387,9 @@ export const StudyProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       toggleMasteredFlashcard,
       togglePastExamSubCheck,
       setPastExamSelfScore,
+      setPastExamMcqAnswer,
+      clearPastExamMcqAnswer,
+      resetPastExamMcqAnswers,
       togglePastExamCompleted,
       resetAllProgress,
     ]

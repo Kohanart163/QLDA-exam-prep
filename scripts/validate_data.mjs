@@ -162,6 +162,7 @@ async function main() {
     for (const pe of PAST_EXAMS) {
       const qm = new Set();
       peMap.set(pe.id, qm);
+      let mcqCount = 0;
       for (const q of pe.questions) {
         qm.add(q.id);
         for (const f of q.figures) {
@@ -171,7 +172,27 @@ async function main() {
           if (!fs.existsSync(fp)) fail(`Missing past-exam image: ${fp}`);
           else if (fs.statSync(fp).size <= 500) fail(`Tiny past-exam image: ${fp}`);
         }
+        q.subQuestions.forEach((sub, sIdx) => {
+          if (sub.options !== undefined) {
+            mcqCount += 1;
+            if (!Array.isArray(sub.options) || sub.options.length < 2 || sub.options.length > 5) {
+              fail(`${pe.id}/${q.id}#${sIdx}: options length invalid (${sub.options?.length})`);
+            }
+            if (new Set(sub.options.map((o) => o.trim())).size !== sub.options.length) {
+              fail(`${pe.id}/${q.id}#${sIdx}: duplicate options`);
+            }
+            if (typeof sub.correctIndex !== 'number' || sub.correctIndex < 0 || sub.correctIndex >= sub.options.length) {
+              fail(`${pe.id}/${q.id}#${sIdx}: invalid correctIndex ${sub.correctIndex}`);
+            }
+            if (sub.questionId && !QUESTION_MAP[sub.questionId]) {
+              fail(`${pe.id}/${q.id}#${sIdx}: unknown linked questionId ${sub.questionId}`);
+            }
+          }
+        });
       }
+      if (pe.id === 'de-lt1' && mcqCount !== 50) fail(`de-lt1: expected 50 MCQ subQuestions, got ${mcqCount}`);
+      if (pe.id === 'hk211' && mcqCount !== 16) fail(`hk211: expected 16 MCQ subQuestions, got ${mcqCount}`);
+      if (mcqCount > 0) console.log(`  ${pe.id}: ${mcqCount} interactive MCQ subQuestions OK`);
     }
     const peRoot = path.join(ROOT, 'public', 'past-exams');
     for (const d of fs.readdirSync(peRoot)) {
