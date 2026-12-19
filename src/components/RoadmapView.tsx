@@ -5,15 +5,18 @@ import {
   ChevronLeft,
   ChevronRight,
   Circle,
+  Clock,
+  ExternalLink,
   Filter,
   Lightbulb,
+  PlayCircle,
   RotateCcw,
   Search,
   Sparkles,
   Target,
   XCircle,
 } from 'lucide-react';
-import { ALL_QUESTIONS } from '../data';
+import { ALL_QUESTIONS, LECTURE_PLAYLIST, LECTURE_VIDEOS } from '../data';
 import { useStudyStore } from '../hooks/useStudyStore';
 import {
   CHAPTER_IDS,
@@ -108,6 +111,7 @@ export const RoadmapView: React.FC<{ onNavigate?: (tab: ActiveTab) => void }> = 
   const [statusFilter, setStatusFilter] = useState<'all' | 'unanswered' | 'wrong' | 'bookmarked'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
+  const [lectureFilter, setLectureFilter] = useState<'final' | 'all'>('final');
 
   const wrongSet = useMemo(() => new Set(wrongIds), [wrongIds]);
   const bmSet = useMemo(() => new Set(bookmarkedIds), [bookmarkedIds]);
@@ -130,6 +134,14 @@ export const RoadmapView: React.FC<{ onNavigate?: (tab: ActiveTab) => void }> = 
       return true;
     });
   }, [chapterFilter, kindFilter, freqFilter, dayFilter, statusFilter, searchQuery, directAnswers, wrongSet, bmSet]);
+
+  const visibleLectures = useMemo(
+    () =>
+      lectureFilter === 'final'
+        ? LECTURE_VIDEOS.filter((v) => v.recommendedForFinal)
+        : LECTURE_VIDEOS,
+    [lectureFilter]
+  );
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -542,6 +554,104 @@ export const RoadmapView: React.FC<{ onNavigate?: (tab: ActiveTab) => void }> = 
             </div>
           </div>
         )}
+      </section>
+      {/* YouTube Lecture Playlist */}
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+              <PlayCircle className="w-3.5 h-3.5" />
+              Playlist YouTube · {LECTURE_PLAYLIST.channelName}
+            </div>
+            <h3 className="text-base sm:text-lg font-bold text-stone-900 dark:text-stone-100">
+              Video Bài giảng Giảng viên ({LECTURE_PLAYLIST.totalVideos} video)
+            </h3>
+            <p className="text-xs text-stone-600 dark:text-stone-400">
+              {LECTURE_PLAYLIST.note}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setLectureFilter('final')}
+                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                  lectureFilter === 'final'
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-stone-700 dark:text-stone-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'
+                }`}
+              >
+                Trọng tâm cuối kỳ ({LECTURE_VIDEOS.filter((v) => v.recommendedForFinal).length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setLectureFilter('all')}
+                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                  lectureFilter === 'all'
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-stone-700 dark:text-stone-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'
+                }`}
+              >
+                Tất cả ({LECTURE_VIDEOS.length})
+              </button>
+            </div>
+            <a
+              href={LECTURE_PLAYLIST.playlistUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition-colors"
+            >
+              Mở playlist trên YouTube
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          {visibleLectures.map((v) => {
+            const badgeCls =
+              v.scope === 'final-review'
+                ? 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-700'
+                : v.scope === 'final-core'
+                ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-700'
+                : v.scope === 'midterm-ref'
+                ? 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600'
+                : 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/70 dark:text-rose-200 dark:border-rose-700';
+
+            return (
+              <a
+                key={v.id}
+                href={v.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group rounded-xl border p-3.5 flex flex-col gap-2 transition-colors ${
+                  v.scope === 'final-review'
+                    ? 'border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/25 hover:bg-amber-50 dark:hover:bg-amber-950/40'
+                    : v.recommendedForFinal
+                    ? 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 hover:border-indigo-400 dark:hover:border-indigo-500'
+                    : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/60 opacity-80 hover:opacity-100'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${badgeCls}`}>
+                    {v.scopeLabel}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-stone-500 dark:text-stone-400 shrink-0">
+                    <Clock className="w-3 h-3" />
+                    {v.duration}
+                  </span>
+                </div>
+                <div className="text-sm font-bold text-stone-900 dark:text-stone-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 flex items-start justify-between gap-2">
+                  <span>{v.title}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-0.5 text-slate-400 group-hover:text-indigo-500" />
+                </div>
+                <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+                  {v.description}
+                </p>
+              </a>
+            );
+          })}
+        </div>
       </section>
     </div>
   );

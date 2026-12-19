@@ -26,6 +26,9 @@ async function main() {
       ALL_QUESTIONS,
       THEORY_QUESTIONS,
       EXERCISE_QUESTIONS,
+      PRACTICE_EXAM_1_QUESTIONS,
+      LECTURE_PLAYLIST,
+      LECTURE_VIDEOS,
       QUESTION_MAP,
       FIGURES,
       MOCK_EXAMS,
@@ -38,9 +41,13 @@ async function main() {
     } = data;
 
     console.log('--- 1. Checking Questions ---');
-    if (ALL_QUESTIONS.length !== 160) fail(`Expected 160 questions, got ${ALL_QUESTIONS.length}`);
-    if (THEORY_QUESTIONS.length !== 80) fail(`Expected 80 theory questions, got ${THEORY_QUESTIONS.length}`);
-    if (EXERCISE_QUESTIONS.length !== 80) fail(`Expected 80 exercise questions, got ${EXERCISE_QUESTIONS.length}`);
+    if (ALL_QUESTIONS.length !== 210) fail(`Expected 210 questions, got ${ALL_QUESTIONS.length}`);
+    if (THEORY_QUESTIONS.length !== 80) fail(`Expected 80 theory bank questions, got ${THEORY_QUESTIONS.length}`);
+    if (EXERCISE_QUESTIONS.length !== 80) fail(`Expected 80 exercise bank questions, got ${EXERCISE_QUESTIONS.length}`);
+    if (PRACTICE_EXAM_1_QUESTIONS.length !== 50) fail(`Expected 50 Practice Exam 1 questions, got ${PRACTICE_EXAM_1_QUESTIONS.length}`);
+    const totalTheory = ALL_QUESTIONS.filter((q) => q.kind === 'theory').length;
+    const totalExercise = ALL_QUESTIONS.filter((q) => q.kind === 'exercise').length;
+    if (totalTheory !== 100 || totalExercise !== 110) fail(`Expected 100 theory / 110 exercise total, got ${totalTheory}/${totalExercise}`);
 
     const seenIds = new Set();
     for (const q of ALL_QUESTIONS) {
@@ -59,7 +66,7 @@ async function main() {
         fail(`${q.id}: suspicious bare $ currency sign found`);
       }
     }
-    console.log(`Questions OK: ${ALL_QUESTIONS.length} (${THEORY_QUESTIONS.length} theory, ${EXERCISE_QUESTIONS.length} exercise)`);
+    console.log(`Questions OK: ${ALL_QUESTIONS.length} (${totalTheory} theory, ${totalExercise} exercise)`);
 
     console.log('--- 2. Checking Out-of-Scope Keywords ---');
     const forbidden = [
@@ -109,8 +116,23 @@ async function main() {
     console.log(`Figures OK: ${Object.keys(FIGURES).length}`);
 
     console.log('--- 4. Checking MOCK_EXAMS ---');
-    if (MOCK_EXAMS.length !== 4) fail(`Expected 4 MOCK_EXAMS, got ${MOCK_EXAMS.length}`);
+    if (MOCK_EXAMS.length !== 5) fail(`Expected 5 MOCK_EXAMS, got ${MOCK_EXAMS.length}`);
     for (const m of MOCK_EXAMS) {
+      if (m.id === 'mock-de-lt1') {
+        if (m.durationMinutes !== 50) fail(`${m.id}: duration=${m.durationMinutes}, expected 50`);
+        if (m.questionIds.length !== 50) fail(`${m.id}: length=${m.questionIds.length}, expected 50`);
+        if (new Set(m.questionIds).size !== 50) fail(`${m.id}: duplicate questionIds`);
+        let ex = 0, th = 0;
+        for (const id of m.questionIds) {
+          const q = QUESTION_MAP[id];
+          if (!q) fail(`${m.id}: unknown questionId ${id}`);
+          else if (q.kind === 'exercise') ex++;
+          else th++;
+        }
+        if (ex !== 30 || th !== 20) fail(`${m.id}: expected 30 ex / 20 th, got ${ex}/${th}`);
+        console.log(`  ${m.id}: 50 Qs (30 ex / 20 th), 50m`);
+        continue;
+      }
       if (m.durationMinutes !== 70) fail(`${m.id}: duration=${m.durationMinutes}, expected 70`);
       if (m.questionIds.length !== 30) fail(`${m.id}: length=${m.questionIds.length}, expected 30`);
       if (new Set(m.questionIds).size !== 30) fail(`${m.id}: duplicate questionIds`);
@@ -134,7 +156,7 @@ async function main() {
     console.log(`Essays OK: ${ESSAY_MODELS.length} (all sum to 10.0 pts)`);
 
     console.log('--- 6. Checking PAST_EXAMS & public/past-exams/ ---');
-    if (PAST_EXAMS.length !== 3) fail(`Expected 3 PAST_EXAMS, got ${PAST_EXAMS.length}`);
+    if (PAST_EXAMS.length !== 4) fail(`Expected 4 PAST_EXAMS, got ${PAST_EXAMS.length}`);
     const peMap = new Map();
     const peRefFiles = new Set();
     for (const pe of PAST_EXAMS) {
@@ -182,6 +204,17 @@ async function main() {
     const fcIds = new Set(FLASHCARDS.map((c) => c.id));
     if (fcIds.size !== FLASHCARDS.length) fail('Duplicate flashcard IDs');
     console.log(`Flashcards OK: ${FLASHCARDS.length}`);
+
+    console.log('--- 9. Checking LECTURE_VIDEOS ---');
+    if (LECTURE_VIDEOS.length !== 15) fail(`Expected 15 LECTURE_VIDEOS, got ${LECTURE_VIDEOS.length}`);
+    if (!LECTURE_PLAYLIST.playlistUrl.startsWith('https://')) fail('Invalid playlistUrl');
+    const lvIds = new Set();
+    for (const v of LECTURE_VIDEOS) {
+      if (!v.id || lvIds.has(v.id)) fail(`Duplicate/missing lecture id: ${v.id}`);
+      lvIds.add(v.id);
+      if (!v.url.startsWith('https://www.youtube.com/watch?v=')) fail(`Invalid lecture URL: ${v.url}`);
+    }
+    console.log(`Lectures OK: ${LECTURE_VIDEOS.length} videos`);
 
     console.log('\n=== SUMMARY ===');
     if (warnings.length > 0) {

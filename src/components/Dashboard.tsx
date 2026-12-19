@@ -13,9 +13,10 @@ import {
   FileText,
   Flame,
   Layers,
+  PlayCircle,
   TrendingUp,
 } from 'lucide-react';
-import { ALL_QUESTIONS, FLASHCARDS, MOCK_EXAMS, PAST_EXAMS, QUESTION_MAP } from '../data';
+import { ALL_QUESTIONS, FLASHCARDS, LECTURE_PLAYLIST, MOCK_EXAMS, PAST_EXAMS, QUESTION_MAP } from '../data';
 import { useStudyStore } from '../hooks/useStudyStore';
 import { CHAPTER_IDS, CHAPTER_META, type ActiveTab, type ChapterId } from '../types';
 import { ROADMAP_DAYS, TOTAL_ROADMAP_TASKS } from './RoadmapView';
@@ -133,7 +134,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               Hệ thống Ôn tập &amp; Luyện thi Quản lý dự án cho kỹ sư (IM1025)
             </h1>
             <p className="text-sm text-slate-200 leading-relaxed">
-              Bao phủ trọn vẹn {stats.totalTheory} câu lý thuyết + {stats.totalExercise} bài tập định lượng đã kiểm chứng bằng Python (Ch.4–Ch.8), {PAST_EXAMS.length} đề thi cuối kỳ chính thức ĐHBK TP.HCM (HK202–HK211), {MOCK_EXAMS.length} đề thi thử 70 phút, 10 bài tự luận mẫu, {FLASHCARDS.length} flashcards và 5 máy tính nhanh (PERT, EVM, AON, Crashing, FMEA).
+              Bao phủ trọn vẹn {stats.totalTheory} câu lý thuyết + {stats.totalExercise} bài tập định lượng đã kiểm chứng bằng Python (Ch.4–Ch.8), {PAST_EXAMS.length} đề thi chính thức &amp; luyện tập chuẩn (HK202–HK211 + Đề luyện tập số 1), {MOCK_EXAMS.length} đề thi thử bấm giờ, 10 bài tự luận mẫu, {FLASHCARDS.length} flashcards, 5 máy tính nhanh và playlist {LECTURE_PLAYLIST.totalVideos} video bài giảng giảng viên.
             </p>
           </div>
 
@@ -283,7 +284,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button
             type="button"
             onClick={() => onNavigate('analytics')}
@@ -295,10 +296,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               </div>
               <div>
                 <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
-                  Thống kê đề thật &amp; Bộ lọc Drive
+                  Thống kê đề thật &amp; Lọc Drive
                 </div>
                 <div className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
-                  Tần suất ra đề HK202–HK211 &amp; danh sách tài liệu đã loại bỏ
+                  Tần suất HK202–HK211 &amp; tài liệu đã loại bỏ
                 </div>
               </div>
             </div>
@@ -318,10 +319,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               </div>
               <div>
                 <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
-                  Kho Đề thi thật HK202–HK211
+                  Kho Đề thi thật &amp; Luyện chuẩn
                 </div>
                 <div className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
-                  {PAST_EXAMS.length} đề chính thức · Đã hoàn thành {completedPastExamsCount}/{PAST_EXAMS.length} đề
+                  {PAST_EXAMS.length} đề (HK202–HK211 + LT1) · Xong {completedPastExamsCount}/{PAST_EXAMS.length}
                 </div>
               </div>
             </div>
@@ -329,6 +330,30 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate }) => {
               Mở kho →
             </span>
           </button>
+
+          <a
+            href={LECTURE_PLAYLIST.playlistUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-3 p-4 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 hover:bg-rose-100/80 dark:hover:bg-rose-900/50 text-left transition-colors"
+          >
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-lg bg-rose-600 text-white shrink-0">
+                <PlayCircle className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                  Playlist Bài giảng Giảng viên
+                </div>
+                <div className="text-xs text-stone-600 dark:text-stone-400 mt-0.5">
+                  {LECTURE_PLAYLIST.totalVideos} video YouTube (đã lọc trọng tâm tại Lộ trình)
+                </div>
+              </div>
+            </div>
+            <span className="shrink-0 text-xs font-bold text-rose-700 dark:text-rose-300">
+              Mở →
+            </span>
+          </a>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">

@@ -15,7 +15,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
-import { THEORY_QUESTIONS } from '../data';
+import { ALL_QUESTIONS } from '../data';
 import { useStudyStore } from '../hooks/useStudyStore';
 import { CHAPTER_IDS, CHAPTER_META, type ChapterId, type FrequencyLevel, type Question } from '../types';
 import { FigureViewer } from './FigureViewer';
@@ -60,20 +60,25 @@ export function TheoryPractice({ initialMode, onClearInitialMode }: TheoryPracti
   const [speedLeft, setSpeedLeft] = useState(SPEED_SECONDS);
   const [speedScore, setSpeedScore] = useState<{ correct: number; total: number; score10: number } | null>(null);
 
+  const theoryQuestions = useMemo(
+    () => ALL_QUESTIONS.filter((q) => q.kind === 'theory'),
+    []
+  );
+
   useEffect(() => {
     if (!initialMode) return;
     setMode(initialMode);
     setFocusIdx(0);
     if (initialMode === 'wrong') {
-      setWrongSnapshot(THEORY_QUESTIONS.filter((q) => wrongIds.includes(q.id)).map((q) => q.id));
+      setWrongSnapshot(theoryQuestions.filter((q) => wrongIds.includes(q.id)).map((q) => q.id));
     }
     onClearInitialMode?.();
-  }, [initialMode, onClearInitialMode, wrongIds]);
+  }, [initialMode, onClearInitialMode, wrongIds, theoryQuestions]);
 
   const top20 = useMemo(() => {
     const rank = (f: FrequencyLevel) => (f === 'Rất hay ra' ? 0 : f === 'Hay ra' ? 1 : 2);
-    return [...THEORY_QUESTIONS].sort((a, b) => rank(a.frequency) - rank(b.frequency)).slice(0, 20);
-  }, []);
+    return [...theoryQuestions].sort((a, b) => rank(a.frequency) - rank(b.frequency)).slice(0, 20);
+  }, [theoryQuestions]);
 
   const list = useMemo(() => {
     if (mode === 'top20') return top20;
@@ -81,16 +86,16 @@ export function TheoryPractice({ initialMode, onClearInitialMode }: TheoryPracti
       const ids = new Set(
         wrongSnapshot.length > 0
           ? wrongSnapshot
-          : THEORY_QUESTIONS.filter((q) => wrongIds.includes(q.id)).map((q) => q.id)
+          : theoryQuestions.filter((q) => wrongIds.includes(q.id)).map((q) => q.id)
       );
-      return THEORY_QUESTIONS.filter((q) => ids.has(q.id));
+      return theoryQuestions.filter((q) => ids.has(q.id));
     }
-    return THEORY_QUESTIONS.filter((q) => {
+    return theoryQuestions.filter((q) => {
       if (chapterFilter !== 'all' && q.chapter !== chapterFilter) return false;
       if (freqFilter !== 'all' && q.frequency !== freqFilter) return false;
       return true;
     });
-  }, [mode, top20, wrongSnapshot, wrongIds, chapterFilter, freqFilter]);
+  }, [mode, top20, wrongSnapshot, wrongIds, chapterFilter, freqFilter, theoryQuestions]);
 
   useEffect(() => {
     if (focusIdx >= list.length && list.length > 0) setFocusIdx(list.length - 1);
@@ -100,7 +105,7 @@ export function TheoryPractice({ initialMode, onClearInitialMode }: TheoryPracti
     let answered = 0;
     let correct = 0;
     let wrong = 0;
-    for (const q of THEORY_QUESTIONS) {
+    for (const q of theoryQuestions) {
       if (wrongIds.includes(q.id)) wrong++;
       const a = directAnswers[q.id];
       if (a !== undefined) {
@@ -108,8 +113,8 @@ export function TheoryPractice({ initialMode, onClearInitialMode }: TheoryPracti
         if (a === q.correctIndex) correct++;
       }
     }
-    return { total: THEORY_QUESTIONS.length, answered, correct, wrong };
-  }, [directAnswers, wrongIds]);
+    return { total: theoryQuestions.length, answered, correct, wrong };
+  }, [directAnswers, wrongIds, theoryQuestions]);
 
   const finishSpeed = () => {
     const elapsed = SPEED_SECONDS - speedLeft;
@@ -165,7 +170,7 @@ export function TheoryPractice({ initialMode, onClearInitialMode }: TheoryPracti
   }, [speedLeft, mode, speedPhase]);
 
   const startSpeed = () => {
-    const pool = [...THEORY_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 30);
+    const pool = [...theoryQuestions].sort(() => Math.random() - 0.5).slice(0, 30);
     setSpeedQs(pool);
     setSpeedAns({});
     setSpeedIdx(0);
@@ -218,7 +223,7 @@ export function TheoryPractice({ initialMode, onClearInitialMode }: TheoryPracti
                   setMode(m.id);
                   setFocusIdx(0);
                   if (m.id === 'wrong') {
-                    setWrongSnapshot(THEORY_QUESTIONS.filter((q) => wrongIds.includes(q.id)).map((q) => q.id));
+                    setWrongSnapshot(theoryQuestions.filter((q) => wrongIds.includes(q.id)).map((q) => q.id));
                   }
                 }}
                 className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left cursor-pointer ${

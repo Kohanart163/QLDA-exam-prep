@@ -137,4 +137,28 @@ export const FIGURES: Record<string, FigureAsset> = {
     source: 'Slide Ch.8 (00QLDA - Ch8, slide 34)',
     chapter: 'CH8',
   },
+  fig_lt1_camera: {
+    id: 'fig_lt1_camera',
+    filename: 'fig_lt1_camera.png',
+    title: 'Bảng số liệu Dự án lắp đặt hệ thống camera (Câu 21–32)',
+    caption: 'Đơn vị: ngày. Gồm 7 công tác A–G với 3 ước lượng thời gian a (lạc quan), m (thường gặp), b (bi quan).',
+    source: 'Đề luyện tập số 1 (tr.2)',
+    chapter: 'CH5',
+  },
+  fig_lt1_delta: {
+    id: 'fig_lt1_delta',
+    filename: 'fig_lt1_delta.png',
+    title: 'Bảng số liệu Dự án Delta — Rút ngắn tiến độ (Câu 33–41)',
+    caption: 'Đơn vị: thời gian (ngày), chi phí (USD). Dùng để tính độ dốc chi phí và tối ưu chi phí gián tiếp 700 USD/ngày.',
+    source: 'Đề luyện tập số 1 (tr.3)',
+    chapter: 'CH6',
+  },
+  fig_lt1_omega: {
+    id: 'fig_lt1_omega',
+    filename: 'fig_lt1_omega.png',
+    title: 'Bảng số liệu Dự án Omega — Báo cáo EVM cuối tuần 6 (Câu 42–50)',
+    caption: 'Ngân sách phân bố đều theo thời gian từng công tác. Báo cáo cuối tuần 6 (đơn vị chi phí: USD).',
+    source: 'Đề luyện tập số 1 (tr.4)',
+    chapter: 'CH7',
+  },
 };

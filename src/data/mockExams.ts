@@ -53,6 +53,13 @@ export function pickExamQuestionIds(allQuestions: Question[], seed: number): str
 
 export const MOCK_EXAMS: MockExam[] = [
   {
+    id: 'mock-de-lt1',
+    title: 'Đề luyện tập số 1 — 50 câu chuẩn (50 phút)',
+    subtitle: 'Nguyên bản PDF đính kèm: Phần 1 Lý thuyết (20 câu · 15p) + Phần 2 Bài tập (30 câu · 35p: Camera PERT, Delta Crashing, Omega EVM)',
+    durationMinutes: 50,
+    questionIds: Array.from({ length: 50 }, (_, i) => `ql-lt1-${String(i + 1).padStart(3, '0')}`),
+  },
+  {
     id: 'mock-de-01',
     title: 'Đề thi thử 1 — Chuẩn cấu trúc IM1025 (70 phút)',
     subtitle: 'Trọng tâm HK202–HK211: AON/CPM, PERT, Crashing, EVM & Lý thuyết Ch.4–Ch.8',
