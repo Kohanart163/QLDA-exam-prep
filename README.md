@@ -1,5 +1,7 @@
 # IM1025 Exam Prep — Ôn tập & Luyện thi Quản lý dự án cho kỹ sư (HCMUT)
 
+Link web: https://kohanart163.github.io/QLDA-exam-prep/
+
 Ứng dụng web ôn tập và luyện thi cuối kỳ môn **Quản lý dự án cho kỹ sư (IM1025 / IM2011 — ĐHBK TP.HCM)** được thiết kế theo mô hình **Active Recall**, bám sát đề cương chính thức, các đề thi cuối kỳ đã ra (`HK202`, `HK203`, `HK211`), **Đề luyện tập số 1 (50 câu chuẩn)** và playlist bài giảng giảng viên.
 
 ## Phạm vi ôn tập (đã sàng lọc gắt theo đề cương cuối kỳ)
